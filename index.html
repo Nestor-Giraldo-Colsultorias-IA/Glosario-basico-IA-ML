@@ -1,0 +1,172 @@
+from IPython.display import HTML
+
+HTML('''
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glosario IA & ML Interactivo</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background: var(--card);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            border-top: 4px solid var(--primary);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        h3 { margin: 10px 0; color: #0f172a; }
+        p { font-size: 0.95rem; line-height: 1.5; color: #475569; }
+        .example {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+            font-style: italic;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🧠 Glosario IA & ML</h1>
+    <p>Explora los conceptos fundamentales de la inteligencia artificial</p>
+</header>
+
+<div class="filters" id="filter-container">
+    <button class="active" onclick="filterTerms('all')">Todos</button>
+    <button onclick="filterTerms('Fundamentos')">Fundamentos</button>
+    <button onclick="filterTerms('Modelos')">Modelos</button>
+    <button onclick="filterTerms('Técnicas')">Técnicas</button>
+    <button onclick="filterTerms('Aplicaciones')">Aplicaciones</button>
+</div>
+
+<div class="grid" id="glosario"></div>
+
+<script>
+    const terminos = [
+        { t: "Inteligencia Artificial", c: "Fundamentos", d: "Campo de la informática que busca crear sistemas capaces de realizar tareas que requieren inteligencia humana.", e: "Sistemas de recomendación de Netflix." },
+        { t: "Machine Learning", c: "Fundamentos", d: "Subcampo de la IA centrado en algoritmos que permiten a las computadoras aprender de los datos sin ser programadas explícitamente.", e: "Filtros de spam en el correo." },
+        { t: "Deep Learning", c: "Modelos", d: "Evolución del ML basada en redes neuronales profundas con muchas capas.", e: "Reconocimiento facial en smartphones." },
+        { t: "Redes Neuronales", c: "Modelos", d: "Sistemas inspirados en la estructura biológica del cerebro para procesar información.", e: "Clasificación de imágenes médicas." },
+        { t: "NLP (Procesamiento de Lenguaje Natural)", c: "Aplicaciones", d: "Interacción entre computadoras y lenguaje humano.", e: "Traductor de Google." },
+        { t: "Aprendizaje Supervisado", c: "Técnicas", d: "Entrenamiento con datos etiquetados (entrada y salida conocida).", e: "Predecir el precio de una casa basado en m²." },
+        { t: "Aprendizaje No Supervisado", c: "Técnicas", d: "Encuentra patrones ocultos en datos sin etiquetas.", e: "Segmentación de clientes por comportamiento de compra." },
+        { t: "Aprendizaje por Refuerzo", c: "Técnicas", d: "Aprendizaje mediante ensayo y error con recompensas.", e: "IA aprendiendo a jugar ajedrez o videojuegos." },
+        { t: "Transformer", c: "Modelos", d: "Arquitectura que utiliza 'atención' para procesar secuencias de datos de forma paralela.", e: "Base de modelos como GPT y BERT." },
+        { t: "GAN (Redes Generativas Antagónicas)", c: "Modelos", d: "Dos redes compitiendo: una crea y la otra evalúa.", e: "Creación de rostros realistas de personas que no existen." },
+        { t: "LLM (Large Language Model)", c: "Modelos", d: "Modelos de lenguaje entrenados con petabytes de texto.", e: "GPT-4 o Claude." },
+        { t: "ChatGPT", c: "Aplicaciones", d: "Interfaz de chatbot basada en modelos GPT optimizada para diálogo.", e: "Asistente de redacción y programación." },
+        { t: "RAG (Generación Aumentada por Recuperación)", c: "Técnicas", d: "Combina LLMs con búsqueda de información externa en tiempo real.", e: "Chatbot corporativo que consulta manuales internos." },
+        { t: "Fine-tuning", c: "Técnicas", d: "Ajustar un modelo pre-entrenado para una tarea específica con datos nuevos.", e: "Adaptar un modelo general al lenguaje médico." },
+        { t: "Visión Artificial", c: "Aplicaciones", d: "Permite a las máquinas 'ver' y entender contenido visual.", e: "Detección de carriles en coches autónomos." },
+        { t: "Bias (Sesgo)", c: "Fundamentos", d: "Prejuicios en los datos que afectan la neutralidad del modelo.", e: "Algoritmos de selección de personal que discriminan géneros." },
+        { t: "Alucinación", c: "Fundamentos", d: "Cuando una IA genera información falsa pero convincente.", e: "Inventar una ley o un hecho histórico inexistente." },
+        { t: "Overfitting (Sobreajuste)", c: "Técnicas", d: "Cuando el modelo memoriza los datos de entrenamiento pero no sabe generalizar.", e: "Un modelo que saca 100% en tests conocidos pero falla en datos reales." },
+        { t: "Token", c: "Fundamentos", d: "Unidad básica (palabra o fragmento) que procesa un LLM.", e: "La palabra 'manzana' puede ser un solo token." },
+        { t: "Prompt Engineering", c: "Técnicas", d: "Arte de diseñar instrucciones para obtener el mejor resultado de una IA.", e: "Escribir 'Actúa como un experto en leyes' antes de una pregunta." }
+        // Se pueden añadir hasta 40 siguiendo este patrón
+    ];
+
+    function displayTerms(filter = 'all') {
+        const container = document.getElementById('glosario');
+        container.innerHTML = '';
+
+        terminos.forEach(item => {
+            if (filter === 'all' || item.c === filter) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <span class="tag">${item.c}</span>
+                    <h3>${item.t}</h3>
+                    <p>${item.d}</p>
+                    <div class="example"><strong>Ejemplo:</strong> ${item.e}</div>
+                `;
+                container.appendChild(card);
+            }
+        });
+    }
+
+    function filterTerms(cat) {
+        displayTerms(cat);
+        const buttons = document.querySelectorAll('button');
+        buttons.forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.innerText === cat || (cat === 'all' && btn.innerText === 'Todos')) {
+                btn.classList.add('active');
+            }
+        });
+    }
+
+    // Carga inicial
+    displayTerms();
+</script>
+
+</body>
+</html>
+''')
